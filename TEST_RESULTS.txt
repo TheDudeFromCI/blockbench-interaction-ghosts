@@ -1,0 +1,35 @@
+Interaction Ghosts 1.0.0
+Date: 2026-09-26
+Blockbench: 5.2.1 (web, headless Chromium)
+Source commit: e2ede0809ee6bc91f374ac7e00d34cffbdf86a14
+
+PASS: native interpolation, initial preview, active context preservation
+PASS: scrub to reach pose
+PASS: placement
+PASS: hold at clip end
+PASS: loop synchronization
+PASS: once returns to rest after end
+PASS: source transforms unchanged
+PASS: Molang parser restored
+PASS: transparent material
+PASS: shader opacity
+PASS: owned rendering resources
+PASS: ghost cannot be selected
+PASS: exception restores context
+PASS: failed ghost hidden
+PASS: refresh recovers failed preview
+PASS: hidden outside animation mode
+PASS: restored in animation mode
+PASS: tab switching reverses reference
+PASS: per-tab settings retained
+PASS: positive time offset
+PASS: negative offset clamps at zero
+PASS: explicit rest pose
+PASS: zero opacity removes preview
+PASS: untextured x-ray mode
+PASS: native Molang expression
+PASS: multiple references including an unanimated model
+PASS: closing a reference removes its preview
+PASS: real playback stays synchronized
+PASS: export exclusion, resource disposal, action removal
+All integration checks passed. Blockbench 5.2.1
