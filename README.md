@@ -21,7 +21,7 @@ Settings are independent for each active tab and last until that project is clos
 | Control | Behavior |
 | --- | --- |
 | Show reference models | Enable or disable all ghosts. |
-| Show ghosts in Edit and Paint modes | Also show ghosts in Edit and Paint for the current tab. Off by default. Ghosts use a static pose sampled at time zero plus the configured time offset. |
+| Show ghosts in Edit and Paint modes | Also show ghosts in Edit and Paint for the current tab. Off by default. Ghosts show each reference model's unanimated pose in these modes. |
 | Visible | Include this particular secondary tab. |
 | Animation | Follow the reference tab's selected animation, choose a specific loaded clip, or show its rest pose. Automatic mode falls back to a playing clip, then the first loaded clip. |
 | Opacity | 0–100%. Zero removes the preview. |

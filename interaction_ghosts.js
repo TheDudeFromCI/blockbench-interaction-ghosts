@@ -1,4 +1,4 @@
-/* Interaction Ghosts 1.1.0 — MIT License. No dependencies or network access. */
+/* Interaction Ghosts 1.1.1 — MIT License. No dependencies or network access. */
 (function () {
     'use strict';
     const ID = 'interaction_ghosts';
@@ -159,9 +159,10 @@
         if (ghost.config.animation !== 'auto') return animations.find(a => a.uuid === ghost.config.animation) || null;
         return animations.find(a => a.selected) || animations.find(a => a.playing) || animations[0] || null;
     }
-    function evaluate(ghost, masterTime) {
+    function evaluate(ghost) {
         const {source, config, root, nodes, parser} = ghost;
-        const animation = animationFor(ghost);
+        const animate = Modes.animate;
+        const animation = animate ? animationFor(ghost) : null;
         const previous = {
             project: Blockbench.Project, format: Blockbench.Format, uuids: OutlinerNode.uuids,
             time: Timeline.time, parser: Animator.MolangParser, last: Animator._last_values,
@@ -176,7 +177,7 @@
             Animator._last_values = {};
             Animation.selected = animation;
             AnimationController.selected = null;
-            Timeline.time = Math.max(0, masterTime + config.offset);
+            Timeline.time = animate ? Math.max(0, previous.time + config.offset) : 0;
             if (animation?.length > 0) {
                 if (config.end === 'hold') Timeline.time = Math.min(Timeline.time, animation.length);
                 if (config.end === 'loop') Timeline.time %= animation.length;
@@ -244,7 +245,6 @@
             const showInEditAndPaint = configFor(Project).showInEditAndPaint
                 && (Modes.edit || Modes.paint) && !Project.format?.image_editor;
             if (!Modes.animate && !showInEditAndPaint) { clear(); return; }
-            const masterTime = Modes.animate ? Timeline.time : 0;
             const refs = sources();
             for (const [uuid, ghost] of ghosts) {
                 if (!refs.includes(ghost.source) || !settingsFor(Project, ghost.source).visible) {
@@ -260,7 +260,7 @@
                     catch (error) { config.visible = false; report(error, source); continue; }
                 }
                 if (ghost.failed) continue;
-                try { evaluate(ghost, masterTime); }
+                try { evaluate(ghost); }
                 catch (error) { ghost.failed = true; ghost.root.visible = false; report(error, source); }
             }
         } finally { busy = false; }
@@ -273,7 +273,7 @@
         const form = {
             enabled: {label: 'Show reference models', type: 'checkbox', value: enabled},
             showInEditAndPaint: {label: 'Show ghosts in Edit and Paint modes', type: 'checkbox', value: config.showInEditAndPaint},
-            help: {type: 'info', text: 'References follow the timeline in Animate mode and use time zero in Edit and Paint modes, plus any configured time offset. Placement is in Blockbench model units; rotation is in degrees. Reference settings apply to this tab for this session.'}
+            help: {type: 'info', text: 'References follow the timeline in Animate mode and show their unanimated model pose in Edit and Paint modes. Placement is in Blockbench model units; rotation is in degrees. Reference settings apply to this tab for this session.'}
         };
         if (!refs.length) form.empty = {type: 'info', text: 'Open another model in a second tab to use it as a reference.'};
         refs.forEach((source, i) => {
@@ -323,7 +323,7 @@
     Plugin.register(ID, {
         title: 'Interaction Ghosts', author: 'TheDudeFromCI',
         description: 'Transparent previews of other open model tabs with synchronized animations for multi-entity interactions.',
-        icon: 'people', version: '1.1.0', min_version: '5.0.0', variant: 'both',
+        icon: 'people', version: '1.1.1', min_version: '5.0.0', variant: 'both',
         tags: ['Animation'],
         onload() {
             disposed = false;
