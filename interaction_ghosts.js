@@ -1,4 +1,4 @@
-/* Interaction Ghosts 1.0.0 — MIT License. No dependencies or network access. */
+/* Interaction Ghosts 1.1.0 — MIT License. No dependencies or network access. */
 (function () {
     'use strict';
     const ID = 'interaction_ghosts';
@@ -15,13 +15,13 @@
     function configFor(project) {
         let config = configs.get(project);
         if (!config) {
-            config = new Map();
+            config = {showInEditAndPaint: false, references: new Map()};
             configs.set(project, config);
         }
         return config;
     }
     function settingsFor(project, source) {
-        const config = configFor(project);
+        const config = configFor(project).references;
         if (!config.has(source.uuid)) config.set(source.uuid, {
             visible: true, opacity: 0.35, textured: true, xray: false,
             position: [0, 0, 0], rotation: [0, 0, 0], scale: 1,
@@ -240,7 +240,11 @@
         busy = true;
         try {
             if (owner !== Project) { clear(); owner = Project; }
-            if (!enabled || !Project || !Modes.animate) { clear(); return; }
+            if (!enabled || !Project) { clear(); return; }
+            const showInEditAndPaint = configFor(Project).showInEditAndPaint
+                && (Modes.edit || Modes.paint) && !Project.format?.image_editor;
+            if (!Modes.animate && !showInEditAndPaint) { clear(); return; }
+            const masterTime = Modes.animate ? Timeline.time : 0;
             const refs = sources();
             for (const [uuid, ghost] of ghosts) {
                 if (!refs.includes(ghost.source) || !settingsFor(Project, ghost.source).visible) {
@@ -256,7 +260,7 @@
                     catch (error) { config.visible = false; report(error, source); continue; }
                 }
                 if (ghost.failed) continue;
-                try { evaluate(ghost, Timeline.time); }
+                try { evaluate(ghost, masterTime); }
                 catch (error) { ghost.failed = true; ghost.root.visible = false; report(error, source); }
             }
         } finally { busy = false; }
@@ -265,9 +269,11 @@
     function configure() {
         if (!Project) return;
         const project = Project, refs = sources();
+        const config = configFor(project);
         const form = {
             enabled: {label: 'Show reference models', type: 'checkbox', value: enabled},
-            help: {type: 'info', text: 'References follow the active timeline. Placement is in Blockbench model units; rotation is in degrees. Settings apply to this tab for this session.'}
+            showInEditAndPaint: {label: 'Show ghosts in Edit and Paint modes', type: 'checkbox', value: config.showInEditAndPaint},
+            help: {type: 'info', text: 'References follow the timeline in Animate mode and use time zero in Edit and Paint modes, plus any configured time offset. Placement is in Blockbench model units; rotation is in degrees. Reference settings apply to this tab for this session.'}
         };
         if (!refs.length) form.empty = {type: 'info', text: 'Open another model in a second tab to use it as a reference.'};
         refs.forEach((source, i) => {
@@ -293,6 +299,7 @@
             title: 'Interaction Ghosts', width: 640, form,
             onConfirm(result) {
                 enabled = !!result.enabled;
+                config.showInEditAndPaint = !!result.showInEditAndPaint;
                 refs.forEach((source, i) => {
                     const key = 'r' + i + '_', c = settingsFor(project, source);
                     Object.assign(c, {
@@ -316,7 +323,7 @@
     Plugin.register(ID, {
         title: 'Interaction Ghosts', author: 'TheDudeFromCI',
         description: 'Transparent previews of other open model tabs with synchronized animations for multi-entity interactions.',
-        icon: 'people', version: '1.0.0', min_version: '5.0.0', variant: 'both',
+        icon: 'people', version: '1.1.0', min_version: '5.0.0', variant: 'both',
         tags: ['Animation'],
         onload() {
             disposed = false;
